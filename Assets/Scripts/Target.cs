@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -15,11 +16,15 @@ public class Target : MonoBehaviour, IPointerClickHandler
     private Rigidbody rb;
 
     public int point;
+    public int spoint;
     public ParticleSystem explosionParticle;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.AddForce(RandomForce(), ForceMode.Impulse);
+        rb.AddTorque(RandomTorque(), RandomTorque(), RandomTorque());
+        transform.position = RandomSpawnPos();
     }
 
     Vector3 RandomForce()
@@ -40,11 +45,26 @@ public class Target : MonoBehaviour, IPointerClickHandler
     // NOTE: OnPointerClick is part of IPointerClickHandler interface
     public void OnPointerClick(PointerEventData eventData)
     {
+        //var go = GameObject.Find("GameManager");
+        //var gm = go.GetComponent<GameManager>();
 
+        var gm = FindAnyObjectByType<GameManager>();
+        
+        gm.UpdateScore(point);
+
+        Debug.Log("Clicked");
+        Instantiate(explosionParticle, transform.position, Quaternion.identity);
+        Destroy(this.gameObject);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-
+        if (other.CompareTag("Sensor")) 
+        {
+            var gm = FindAnyObjectByType<GameManager>();
+            gm.UpdateScore(spoint);
+            Destroy(gameObject);
+        }
+        
     }
 }
